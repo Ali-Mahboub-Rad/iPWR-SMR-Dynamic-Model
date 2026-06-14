@@ -1,2 +1,2 @@
-# SMR-Dynamic-Modeling
-Dynamic model of an iPWR-type small modular reactor with a three-region moving-boundary steam generator
+# iPWR-SMR-Dynamic-Model
+Thermodynamically coupled dynamic model of an iPWR-type SMR with a three-region moving-boundary steam generator and physics-based Rankine cycle.
