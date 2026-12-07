@@ -95,6 +95,8 @@ function Output(block)
     m_dot_out = block.Dwork(1).Data;
 
     m_p    = params.m_dot_p_rated * y(idx.phi)^(1/3);
+    %m_p    = params.m_dot_p_rated * 0.9;
+
     S_turb = XSteam('s_ph', P_s_val, h_out_val/1000);
     h_iso  = XSteam('h_ps', 0.08, S_turb)*1000;
     P_mech = params.eta_T * (h_out_val - h_iso) * m_dot_out;
@@ -110,12 +112,33 @@ function Output(block)
     block.OutputPort(21).Data = react;
 end
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% function Derivative(block)
+%     t = block.CurrentTime;
+%     y = block.ContStates.Data;
+%     persistent params;
+%     if isempty(params), params = buildParams4(); end
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%    
+
+
 function Derivative(block)
     t = block.CurrentTime;
     y = block.ContStates.Data;
-    persistent params;
-    if isempty(params), params = buildParams4(); end
-    
+
+    params = buildParams4();
+
+    % Override gamma for this simulation
+    params.gamma_bar = 0.851913;
+
+    % Store the actual gamma in MATLAB workspace
+    assignin('base', 'gamma_at_reactorBlock', ...
+             params.gamma_bar);
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
     % Read inputs 
     T_in        = block.InputPort(1).Data;
     rho_ext     = block.InputPort(2).Data;
