@@ -35,12 +35,18 @@ c_pf          = params.c_pf;
 rho_w         = params.rho_w;
 c_w           = params.c_w;
 gamma_bar     = params.gamma_bar;
+assignin('base', 'gamma_at_reactorODE', gamma_bar);
 
 % Input variables
 T_in         = params.T_in_fun(t);
 rho_ext      = params.rho_ext_fun(t);
 Valve        = params.Valve_fun(t);
 
+
+  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
   % Index map ----
   idx.phi   = 1;  
@@ -92,6 +98,8 @@ Valve        = params.Valve_fun(t);
 
   % primary flow
   m_p     = m_dot_p_rated * phi^(1/3);
+  %m_p     = m_dot_p_rated *0.9;
+
 
   % saturated‐steam temperature
   T_sat   = XSteam('Tsat_p', P_s);
@@ -466,10 +474,11 @@ EBSC1 = ...
 % --------------------------------------------------------------
 % ENERGY BALANCE – Primary side, Saturated zone
 %   Control volume between T_p2  (inlet)  and  T_p4  (outlet)
+%   Average state tracked by T_p3 = 0.5*(T_p2 + T_p4)
 % --------------------------------------------------------------
 
-EBL1SAT1  = 0;                                        % coefficient on dL1/dt
-EBL2SAT1  = 0;                                        % coefficient on dL2/dt
+EBL1SAT1  = rho_p3 * Cp_p3 * A_p * (T_p3 - T_p1);                                        % coefficient on dL1/dt
+EBL2SAT1  = rho_p3 * Cp_p3 * A_p * (T_p3 - T_p1);                                        % coefficient on dL2/dt
 EBTp3SAT1 = rho_p3 * Cp_p3 * A_p * L2;               % [J K⁻¹]  × dT_p3/dt
 
 EBSAT1 = ...
@@ -477,7 +486,7 @@ EBSAT1 = ...
     + m_p * (h_p2 - h_p4);                                  % enthalpy advection  (p2→p4)
 
 % Governing ODE row
-%   0*dL1_dt + 0*dL2_dt + EBTp3SAT1*dT_p3_dt  =  EBSAT1
+%   EBL1SAT1*dL1_dt + EBL2SAT1*dL2_dt + EBTp3SAT1*dT_p3_dt  =  EBSAT1
 %------------------------------------------------------------------
 % ENERGY BALANCE – Primary side, Super-heated zone (L3)
 %   Control volume between  T_HL  (inlet)  and  T_p2  (outlet)
@@ -485,8 +494,8 @@ EBSAT1 = ...
 %------------------------------------------------------------------
 
 % -- moving-boundary coefficients --------------------------------
-EBL1SH1 = rho_p1 * Cp_p1 * A_p * (T_p3 - T_p1);   % ∂U/∂L1  [J m⁻¹]
-EBL2SH1 = rho_p1 * Cp_p1 * A_p * (T_p3 - T_p1);   % ∂U/∂L2  [J m⁻¹]
+EBL1SH1 = 0;   % ∂U/∂L1  [J m⁻¹]
+EBL2SH1 = 0;   % ∂U/∂L2  [J m⁻¹]
 
 % -- storage coefficient on dT_p1/dt -----------------------------
 EBTp1SH1 = rho_p1 * Cp_p1 * A_p * L3;             % [J K⁻¹]
@@ -528,7 +537,7 @@ M = [ ...
        0   ,     0     ,    0    ,     0     ,    0    , EBTmTMSAT , 0 , 0 , 0 , 0 ;  % wall-2
   EBL1TMSH, EBL2TMSH ,    0    ,     0     ,    0    , 0 , EBTmTMSH , 0 , 0 , 0 ;     % wall-1
   EBL1SC1 ,     0     ,    0    ,     0     ,    0    , 0 , 0 , EBTp5SC1 , 0 , 0 ;     % primary SC
-       0   ,     0     ,    0    ,     0     ,    0    , 0 , 0 , 0 , EBTp3SAT1 , 0 ;   % primary SAT
+  EBL1SAT1   ,   EBL2SAT1     ,    0    ,     0     ,    0    , 0 , 0 , 0 , EBTp3SAT1 , 0 ;   % primary SAT
   EBL1SH1 , EBL2SH1  ,    0    ,     0     ,    0    , 0 , 0 , 0 , 0 , EBTp1SH1 ];    % primary SH
 
 % Build the RHS vector R (same row order):
