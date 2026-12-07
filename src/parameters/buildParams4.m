@@ -1,5 +1,5 @@
 function params = buildParams4()
-% buildParams Returns a struct of all constant parameters for the reactor DAE model.
+% buildParams Returns struct of all constant parameters for reactor DAE model.
 % Units noted in comments.
 
 % — Neutron kinetics & reactivity —
@@ -56,11 +56,10 @@ params.rho_w         = 8192;           % Tube wall density [kg/m^3]
 params.c_w           = 463;            % Tube wall specific heat [J/kg·K]
 
 % — Saturated mixture void fraction —
-params.gamma_bar     = 0.251913;       % Assumed constant void fraction [–]
+params.gamma_bar     = 0.851913;       % Assumed constant void fraction [–]
 
 %params.C0 = (beta / (Lambda * lambda)) * 1;
 
 % — Mechanical power output of Turbine Reference —
 %params.P_mech_ref = 45e6;  % whatever your design point is
 end
-
